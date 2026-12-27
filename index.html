@@ -67,6 +67,13 @@ h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:600}
 <div class="sec"><h2 id="heading">Posts</h2>
 <div><div id="posts">
 
+<div class="post" data-tags="ai agents claude python">
+<div class="d">27 December 2026</div>
+<a class="t" href="https://vinodpawar.com/blog/first-ai-agent-claude.html">Your first AI agent: a research helper with Claude</a>
+<p>Make a small agent that searches the internet and answers your question, with simple Python and diagrams.</p>
+<div class="chips"><a href="#ai">AI</a><a href="#agents">Agents</a><a href="#claude">Claude</a><a href="#python">Python</a></div>
+</div>
+
 <div class="post" data-tags="dsa two-pointers arrays linked-list">
 <div class="d">6 November 2026</div>
 <a class="t" href="https://vinodpawar.com/blog/two-pointer-pattern.html">Two Pointer pattern in simple words</a>
@@ -85,11 +92,12 @@ h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:600}
 <p id="empty">No posts with this tag yet.</p></div></div>
 </main>
 
-<footer><div class="wrap">© 2026 Vinod Pawar</div></footer>
+<footer><div class="wrap">© <span id="y">2026</span> Vinod Pawar</div></footer>
 
 <script>
+document.getElementById('y').textContent=new Date().getFullYear();
 (function(){
-var names={"dsa":"DSA","two-pointers":"Two Pointers","arrays":"Arrays","linked-list":"Linked List","ai":"AI","agents":"Agents","automation":"Automation"};
+var names={"dsa":"DSA","two-pointers":"Two Pointers","arrays":"Arrays","linked-list":"Linked List","ai":"AI","agents":"Agents","claude":"Claude","python":"Python","automation":"Automation"};
 var posts=[].slice.call(document.querySelectorAll('.post'));
 var list=document.getElementById('taglist');
 var counts={};
