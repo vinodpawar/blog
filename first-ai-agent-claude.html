@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your first AI agent: a research helper with Claude — Vinod Pawar</title>
+<meta name="description" content="Build a small AI agent in Python that searches the internet and answers your question, explained in simple words.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--ink:#0d1b3e;--muted:#4f5b7a;--line:#cdd4e6;--accent:#2a4bff;--soft:#e0e6f6;
+--sans:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 var(--sans);padding-top:env(safe-area-inset-top,0)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:26px;padding-bottom:10px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}
+nav{display:flex;align-items:center;gap:22px;font-size:16px;flex-wrap:wrap;justify-content:flex-end}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover,nav a[aria-current]{color:var(--accent)}
+.head{padding-top:64px;padding-bottom:40px}
+.back{font-size:16px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+h1{font-size:clamp(36px,6.5vw,76px);line-height:1;letter-spacing:-.045em;font-weight:800;margin:24px 0 20px;max-width:14em}
+time{font:14px var(--mono);color:var(--muted)}
+article{border-top:1px solid var(--line);padding:48px 0 64px}
+.prose{max-width:38em}
+.prose p{margin:0 0 1.3em}
+.prose .lede{font-size:clamp(22px,2.6vw,28px);line-height:1.4;letter-spacing:-.02em}
+.prose h2{font-size:28px;letter-spacing:-.03em;line-height:1.2;margin:1.8em 0 .5em}
+.prose ul,.prose ol{margin:0 0 1.3em;padding-left:1.2em}
+.prose li{margin-bottom:.4em}
+.prose code{font:.85em var(--mono);background:var(--soft);padding:2px 6px;border-radius:5px}
+.prose pre{background:var(--soft);padding:16px;border-radius:10px;overflow-x:auto;font:14px/1.6 var(--mono)}
+.prose blockquote{margin:0 0 1.3em;padding-left:20px;border-left:3px solid var(--accent);color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:32px 0 calc(56px + env(safe-area-inset-bottom,0));color:var(--muted);font-size:15px}
+@media(max-width:820px){
+  .head{padding-top:40px}
+  nav{gap:4px 18px}
+  nav a{padding:10px 0}
+  .back{display:inline-block;padding:10px 0}
+}
+.fig{margin:2em 0;background:var(--soft);border-radius:14px;padding:22px}
+.fig figcaption{font-size:15px;color:var(--muted);margin-top:14px;font-style:italic}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;margin:0 0 10px}
+.fl b{font:13px var(--mono);color:var(--accent);min-width:74px}
+.fl span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.fl i{color:var(--muted);font-style:normal}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:15px}
+.ba b{font:13px var(--mono);color:var(--accent)}
+.ba ol{margin:8px 0 0;padding-left:1.2em}
+.ba p{margin:8px 0 0;color:var(--muted)}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.loop span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+@media(max-width:600px){.ba{grid-template-columns:1fr}}
+.fig svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;font-family:var(--sans)}
+.fig .bx{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.fig .bx.hi{fill:var(--accent);stroke:var(--accent)}
+.fig text{text-anchor:middle;fill:var(--ink)}
+.fig .t{font-size:15px;font-weight:600}
+.fig .s{font-size:13px;fill:var(--muted)}
+.fig text.w{fill:#fff}
+.fig .ln{fill:none;stroke:var(--accent);stroke-width:1.8}
+.fig .dash{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+.prose pre code{background:none;padding:0;font-size:inherit}
+.prose a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/">VP</a>
+  <nav>
+    <a href="/">Home</a><a href="/submeter">Apps</a><a href="/blog/" aria-current="page">Blog</a>
+    <a href="https://github.com/vinodpawar">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap head">
+  <a class="back" href="/blog/">Back to blog</a>
+  <h1>Your first AI agent: a research helper with Claude</h1>
+  <time datetime="2026-12-27">27 December 2026</time>
+</div>
+
+<article><div class="wrap"><div class="prose">
+  <p class="lede">Looking something up can eat half an hour. You open ten tabs, read the same thing five times, and still feel unsure. Let's make a small AI agent do the first round for you.</p>
+
+  <h2>What is an AI agent?</h2>
+  <p>I explained the idea in my earlier post, <a href="/blog/ai-agents-getting-started.html">AI agents in simple words: what they are and how to start</a>. Here is the short version.</p>
+  <p>A chatbot answers you. An agent can also <strong>do things</strong> to get that answer, using tools. Our agent has one tool: web search.</p>
+  <p>You ask a question. It searches, reads what it finds, searches again if it needs to, and then writes back with links.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 360 300" role="img" aria-label="You give a goal to your program. Your program talks to Claude, and Claude uses tools.">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a4bff"/></marker></defs>
+      <rect class="bx" x="80" y="10" width="200" height="56" rx="10"/><text class="t" x="180.0" y="35.0">You</text><text class="s" x="180.0" y="54.0">give the goal</text><path class="ln" d="M180 66V104" marker-end="url(#a1)"/><rect class="bx" x="80" y="106" width="200" height="56" rx="10"/><text class="t" x="180.0" y="131.0">Your program</text><text class="s" x="180.0" y="150.0">the go-between</text><path class="ln" d="M130 162L95 224" marker-end="url(#a1)"/><path class="ln" d="M230 162L265 224" marker-end="url(#a1)"/><rect class="bx hi" x="10" y="226" width="160" height="62" rx="10"/><text class="t w" x="90.0" y="254.0">Claude</text><text class="s w" x="90.0" y="273.0">thinks and decides</text><rect class="bx" x="190" y="226" width="160" height="62" rx="10"/><text class="t" x="270.0" y="254.0">Tools</text><text class="s" x="270.0" y="273.0">web search</text>
+    </svg>
+    <figcaption>Claude is the brain. Tools are its hands.</figcaption>
+  </figure>
+
+  <h2>How it works</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 360 340" role="img" aria-label="Research agent: your question goes to Claude, which searches, reads results, searches again if needed, then answers with sources.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a4bff"/></marker></defs>
+      <rect class="bx" x="70" y="10" width="200" height="48" rx="10"/><text class="t" x="170.0" y="39.0">Your question</text><path class="ln" d="M170 58V90" marker-end="url(#a2)"/><rect class="bx hi" x="70" y="92" width="200" height="56" rx="10"/><text class="t w" x="170.0" y="117.0">Claude searches</text><text class="s w" x="170.0" y="136.0">the web</text><path class="ln" d="M170 148V180" marker-end="url(#a2)"/><rect class="bx" x="70" y="182" width="200" height="56" rx="10"/><text class="t" x="170.0" y="207.0">Reads the results</text><text class="s" x="170.0" y="226.0">enough to answer?</text><path class="ln" d="M170 238V280" marker-end="url(#a2)"/><text class="s" style="text-anchor:start" x="180" y="264">Yes</text><rect class="bx" x="70" y="282" width="200" height="48" rx="10"/><text class="t" x="170.0" y="311.0">Answer with sources</text><path class="ln" d="M270 210H320V120H272" marker-end="url(#a2)"/><text class="s" style="text-anchor:middle" x="295" y="202">No</text>
+    </svg>
+    <figcaption>It keeps searching until it has enough, up to the limit you set.</figcaption>
+  </figure>
+
+  <h2>What you need</h2>
+  <ul>
+    <li><strong>Python</strong> on your computer.</li>
+    <li>A <a href="https://platform.claude.com/">Claude Console</a> account.</li>
+    <li>An <strong>API key</strong>, which is like a password for your program. <a href="https://platform.claude.com/docs/en/get-api-key">Here is how to get one</a>.</li>
+    <li>Some <strong>API credits</strong>. It isn't free. The smallest top-up is $5.</li>
+  </ul>
+
+  <h2>Step 1: Set up</h2>
+  <p>Open a terminal. On Mac or Linux, run:</p>
+  <pre><code>mkdir my-agent &amp;&amp; cd my-agent
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install anthropic
+export ANTHROPIC_API_KEY="paste-your-key-here"</code></pre>
+  <p>On Windows PowerShell, run:</p>
+  <pre><code>mkdir my-agent; cd my-agent
+python -m venv .venv; .venv\Scripts\Activate.ps1
+pip install anthropic
+$env:ANTHROPIC_API_KEY="paste-your-key-here"</code></pre>
+
+  <h2>Step 2: Write the code</h2>
+  <p>Make a file called <code>research.py</code> and paste this in.</p>
+  <pre><code>import anthropic
+
+client = anthropic.Anthropic()  # reads your API key
+
+question = ("What should I check before buying a water purifier in India? "
+            "Give me five short points. "
+            "If you are not sure about something, say so.")
+messages = [{"role": "user", "content": question}]
+
+# Web search is a ready made tool. It runs on Anthropic's side.
+tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}]
+
+for step in range(5):
+    reply = client.messages.create(
+        model="claude-haiku-5-5",
+        max_tokens=4000,
+        tools=tools,
+        messages=messages,
+    )
+    if reply.stop_reason != "pause_turn":
+        break  # finished
+    # A long search can pause. Send it back so Claude can carry on.
+    messages.append({"role": "assistant", "content": reply.content})
+
+answer = ""
+sources = set()
+for block in reply.content:
+    if block.type == "text":
+        answer += block.text
+        for c in block.citations or []:
+            sources.add(c.url)
+
+print(answer)
+print("\nSources:")
+for url in sorted(sources):
+    print("-", url)
+</code></pre>
+
+  <h2>Step 3: Run it</h2>
+  <pre><code>python research.py</code></pre>
+  <p>Wait a little. You'll get your answer, followed by a list of the pages it used.</p>
+
+  <h2>What the code does</h2>
+  <ul>
+    <li><strong><code>question</code></strong> is what you want to know.</li>
+    <li><strong><code>tools</code></strong> gives Claude web search. You don't have to build the search part.</li>
+    <li><strong><code>max_uses</code></strong> limits it to 5 searches per request, so it doesn't run up your bill.</li>
+    <li><strong><code>pause_turn</code></strong> means "I'm not done yet". We send the reply back and it carries on.</li>
+    <li>The last few lines print the answer and the links.</li>
+  </ul>
+
+  <h2>What it costs</h2>
+  <p>At the time of writing, web search is $10 for 1,000 searches. You also pay for the text the model reads and writes, which is counted in tokens. The <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing page</a> has the latest rates.</p>
+
+  <h2>Don't trust it blindly</h2>
+  <ul>
+    <li>Open the links and check anything important.</li>
+    <li>Web pages can be old, wrong, or written to sell you something.</li>
+    <li>Keep your API key out of the code and off GitHub.</li>
+    <li>Don't put private details in your question.</li>
+  </ul>
+
+  <h2>Now try your own question</h2>
+  <p>Change the <code>question</code> line. Ask about a phone you're thinking of buying, a government form, or a topic you're studying. Be clear about what you want back: how many points, how short, and for whom.</p>  
+
+</div></div></article>
+</main>
+
+<footer><div class="wrap">© <span id="y">2026</span> Vinod Pawar</div></footer>
+
+<script>
+document.getElementById('y').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
